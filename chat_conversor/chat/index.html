@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor de Grados - Red Neuronal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/css/alertify.min.css" />
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/css/themes/default.min.css" />
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/css/themes/semantic.min.css" />
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/css/themes/bootstrap.min.css" />
+</head>
+
+<body>
+  <nav class="navbar navbar-expand-lg bg-body-tertiary">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">::.. SISTEMA ACADEMICO ..::</a>
+      <div class="collapse navbar-collapse" id="mnxAcademica">
+        <div class="navbar-nav"></div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-6 col-lg-4" id="conversor_grados">
+        <div class="card shadow-sm">
+          <div class="card-header">
+            <h3 class="h4 mb-0">Conversor de Grados</h3>
+          </div>
+          <div class="card-body">
+            <form id="frmConversor">
+              <div class="mb-3">
+                <label for="txtGradosCelsius" class="form-label">Celsius (°C)</label>
+                <input type="number" step="any" class="form-control" id="txtGradosCelsius" required>
+              </div>
+
+              <div class="mb-3 d-flex flex-wrap gap-2">
+                <span id="lblGradosFahrenheit" class="badge text-bg-light fs-6">Fahrenheit: 0</span>
+                <span id="lblGradosKelvin" class="badge text-bg-info fs-6">Kelvin: 0</span>
+              </div>
+
+              <button type="submit" id="btnConvertir" class="btn btn-primary w-100">Convertir</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+    integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.14.1/jquery-ui.min.js"
+    integrity="sha512-MSOo1aY+3pXCOCdGAYoBZ6YGI0aragoQsg1mKKBHXCYPIWxamwOE7Drh+N5CPgGI5SA9IEKJiPjdfqWFWmZtRA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/alertify.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const frmConversor = document.getElementById("frmConversor");
+      const txtGradosCelsius = document.getElementById("txtGradosCelsius");
+      const lblGradosFahrenheit = document.getElementById("lblGradosFahrenheit");
+      const lblGradosKelvin = document.getElementById("lblGradosKelvin");
+      const btnConvertir = document.getElementById("btnConvertir");
+
+      frmConversor.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const valorCelsius = parseFloat(txtGradosCelsius.value);
+        if (Number.isNaN(valorCelsius)) {
+          alertify.error("Ingresa un número válido en Celsius.");
+          return;
+        }
+
+        btnConvertir.disabled = true;
+        btnConvertir.textContent = "Convirtiendo...";
+
+        try {
+          const respuesta = await fetch("http://localhost:3000", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ celsius: valorCelsius })
+          });
+
+          const resp = await respuesta.json();
+
+          if (!respuesta.ok || resp.error) {
+            alertify.error(resp.error || "Error al convertir los grados.");
+            return;
+          }
+
+          const fahrenheit = resp.fahrenheit ?? resp.grados;
+          lblGradosFahrenheit.textContent = `Fahrenheit: ${fahrenheit}`;
+
+          if (resp.kelvin !== undefined) {
+            lblGradosKelvin.textContent = `Kelvin: ${resp.kelvin}`;
+          }
+
+          alertify.success("Conversión completada.");
+        } catch (error) {
+          alertify.error("No se pudo conectar con el servidor en localhost:3000.");
+        } finally {
+          btnConvertir.disabled = false;
+          btnConvertir.textContent = "Convertir";
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
