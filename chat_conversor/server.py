@@ -63,7 +63,6 @@ class MiServidor(SimpleHTTPRequestHandler):
         except Exception as exc:
             self._enviar_json({"error": str(exc)}, status_code=500)
 
-
 if __name__ == "__main__":
     print(f"Servidor ejecutándose en http://localhost:{PORT}")
     servidor = HTTPServer(("localhost", PORT), MiServidor)
